@@ -6,18 +6,14 @@ Find the subscriptions and in-app purchases App Store Connect is not actually se
 npx github:SAMPETERSEN007-byte/unsold
 ```
 
-Four of my app's five subscriptions were on sale in **zero** countries. They were
-approved, priced in 175 territories, had free trials, and had "available in new territories"
-switched on. App Store Connect showed nothing wrong. StoreKit quietly returned one product
-instead of five, so a buy button did nothing. The app was new: in three weeks my analytics
-recorded four people opening the paywall, and all four hit it. It took me two weeks to find.
+Four of my app's five subscriptions were approved and priced but on sale in **zero** countries.
+App Store Connect showed no warning, and the buy button did nothing.
 
-`unsold` reads your App Store Connect account and tells you, product by product, whether someone
-can actually buy it: where they cannot, and why. Here is that account's state on 2026-09-26,
-replayed through `unsold`:
+`unsold` checks every product and says where it cannot be bought, and why. Output for that account
+on 2026-09-26, replayed:
 
 ```
-unsold 0.1.0 · what App Store Connect is not selling
+unsold 0.1.1 · what App Store Connect is not selling
 key ABCDE12345 · 1 app · 5 products · 28 requests · 0.0s
 
 Synapse: Learn AI & Prompting  com.learnsynapse.app
@@ -54,13 +50,10 @@ the key can see:
 | Introductory offer has ended, or is missing in some territories where the product sells | medium |
 | Will not go on sale in new territories, while the app will | low |
 
-Coverage is counted only where the app itself is sold, so a game that cannot be sold in China is
-not flagged for subscriptions missing there. Apps that have never been released are marked as such,
-which makes `unsold` a pre-launch check as well.
+Only territories where the app itself is sold are counted. Unreleased apps work too.
 
-**It never reports a failed read as a zero.** If a request fails (a 403 from a key's role, a
-timeout), that part is listed under "Could not read", no product with an unread part counts as
-clean, and the run exits 2.
+**A failed read is never reported as a zero.** It is listed under "Could not read", and the run
+does not exit 0.
 
 ## Safe to run against your real account
 
@@ -95,12 +88,11 @@ file name. Or pass it explicitly:
 --no-color
 ```
 
-Exit codes: `0` clean · `1` issues at `--fail-on` or worse · `2` incomplete scan or error.
+Exit codes: `0` clean · `1` issues at `--fail-on` or worse · `2` incomplete scan or error (`1` wins if both).
 
-## Catch it the day it breaks
+## Run on a schedule
 
-A product can drop off sale after launch: a territory change, a new subscription created without
-availability, an offer that expires. Run `unsold` on a schedule and let the exit code alert you.
+Products can drop off sale after launch. This workflow fails when one does.
 
 ```yaml
 # .github/workflows/unsold.yml
@@ -114,7 +106,7 @@ jobs:
     steps:
       - uses: actions/setup-node@v4
         with: { node-version: 22 }
-      - run: npx --yes github:SAMPETERSEN007-byte/unsold#v0.1.0 --fail-on high
+      - run: npx --yes github:SAMPETERSEN007-byte/unsold#v0.1.1 --fail-on high
         env:
           ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
           ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
@@ -132,7 +124,7 @@ jobs:
 ## Development
 
 ```
-npm test      # 46 tests against an in-memory App Store Connect API
+npm test      # 51 tests against an in-memory App Store Connect API
 npm run lint
 ```
 

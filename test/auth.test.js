@@ -67,3 +67,7 @@ test('rejects keys that are not App Store Connect keys', () => {
   assert.throws(() => resolveCredentials({ keyId: 'X', privateKey: testKey('rsa').pem }, {}, []), /not an App Store Connect key/);
   assert.throws(() => resolveCredentials({ keyId: 'X', privateKey: 'not a key' }, {}, []), /Could not parse/);
 });
+
+test('--key beats ASC_PRIVATE_KEY', () => {
+  assert.throws(() => resolveCredentials({ keyId: 'K', keyPath: '/nonexistent/flag-file' }, { ASC_PRIVATE_KEY: testKey().pem }, []), /Could not read \/nonexistent/);
+});

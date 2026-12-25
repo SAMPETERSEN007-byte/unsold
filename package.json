@@ -1,6 +1,6 @@
 {
   "name": "unsold",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Find the subscriptions and in-app purchases App Store Connect is not actually selling.",
   "type": "module",
   "bin": {

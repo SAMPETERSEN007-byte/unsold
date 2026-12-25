@@ -96,6 +96,8 @@ test('an incomplete scan says so and exits 2', async () => {
   });
   assert.equal(code, 2);
   assert.match(out, /Could not read 1 part\. A missing finding there is not a pass/);
+  assert.match(out, /Incomplete scan/);
+  assert.doesNotMatch(out, /No revenue leaks/);
 });
 
 test('the same problem on several products prints once, naming each product', async () => {
@@ -131,4 +133,32 @@ test('--help and --version', async () => {
   assert.equal(help.code, 0);
   assert.match(help.out, /Read-only/);
   assert.match((await run(['-v'])).out, /^\d+\.\d+\.\d+\n$/);
+});
+
+test('one mistyped --app fails even when another matches', async () => {
+  const { code, err } = await run(['--app', 'com.o', '--app', 'Mindfull']);
+  assert.equal(code, 2);
+  assert.match(err, /No app matches "Mindfull"/);
+});
+
+test('a key that sees no apps exits 2', async () => {
+  const { code, err } = await run([], { account: { apps: [] } });
+  assert.equal(code, 2);
+  assert.match(err, /can see no apps/);
+});
+
+test('a product in review is not counted as on sale', async () => {
+  const { code, out } = await run([], { account: { apps: [app({ groups: [{ id: 'g', name: 'P', subs: [sub({ state: 'WAITING_FOR_REVIEW' })] }] })] } });
+  assert.equal(code, 0);
+  assert.match(out, /In App Review: Pro Monthly/);
+  assert.doesNotMatch(out, /available and priced/);
+});
+
+test('a product sold only where the app is not is on sale nowhere', async () => {
+  const s = sub({ availability: { territories: ['CHN'], newTerritories: true } });
+  const { code, out } = await run([], { account: { apps: [app({ territories: without(ALL, 'CHN'), groups: [{ id: 'g', name: 'P', subs: [s] }] })] } });
+  assert.equal(code, 1);
+  assert.match(out, /CRITICAL/);
+  assert.match(out, /On sale in 0 of 174 territories/);
+  assert.match(out.replace(/\s+/g, ' '), /only available where the app is not sold/);
 });

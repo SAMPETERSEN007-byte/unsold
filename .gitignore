@@ -1,0 +1,5 @@
+node_modules/
+*.p8
+private_keys/
+.env*
+.DS_Store

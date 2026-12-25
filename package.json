@@ -1,0 +1,32 @@
+{
+  "name": "unsold",
+  "version": "0.1.0",
+  "description": "Find the subscriptions and in-app purchases App Store Connect is not actually selling.",
+  "type": "module",
+  "bin": {
+    "unsold": "bin/unsold.js"
+  },
+  "files": [
+    "bin",
+    "lib",
+    "README.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=18.17"
+  },
+  "scripts": {
+    "test": "node --test test/*.test.js",
+    "lint": "node --check bin/unsold.js && for f in lib/*.js test/*.js; do node --check \"$f\" || exit 1; done"
+  },
+  "keywords": [
+    "app-store-connect",
+    "in-app-purchase",
+    "storekit",
+    "subscriptions",
+    "revenuecat",
+    "ios",
+    "audit"
+  ],
+  "license": "MIT"
+}
